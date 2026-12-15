@@ -61,7 +61,7 @@ Durum sayfası için <http://localhost:8000>, yönetim paneli için <http://loca
 
 Gerçek bir kurulumda iki arka plan süreci gerekir:
 
-1. **Zamanlayıcı.** `upstime:check` her dakika çalışır ve zamanı gelen servisleri kontrol eder. Tek bir cron satırı yeterli:
+1. **Zamanlayıcı.** `upstime:check` 30 saniyede bir çalışır ve zamanı gelen servisleri kontrol eder. Tek bir cron satırı yeterli:
 
    ```cron
    * * * * * cd /path/to/upstime && php artisan schedule:run >> /dev/null 2>&1
@@ -79,6 +79,7 @@ Ayarların çoğu `.env` ile yapılır ([config/upstime.php](../config/upstime.p
 | --- | --- | --- |
 | `UPSTIME_DEFAULT_INTERVAL` | `60` | İki kontrol arasındaki saniye. |
 | `UPSTIME_DEFAULT_TIMEOUT` | `10` | Tek bir kontrol için zaman aşımı (sn). |
+| `UPSTIME_DUE_TOLERANCE` | `10` | Servisin kaç saniye erken "zamanı geldi" sayılacağı; aralıkların kaymasını önler. |
 | `UPSTIME_DEFAULT_RETRIES` | `2` | Servis down işaretlenmeden önceki ardışık hata sayısı. |
 | `UPSTIME_USER_AGENT` | `Upstime/1.0 (+https://github.com/fatihsinankara/upstime)` | HTTP kontrollerinde gönderilen User-Agent. |
 | `UPSTIME_DEGRADED_THRESHOLD_MS` | `0` | Bu değerin (ms) üstündeki yanıt süresi "yavaş" gösterilir. `0` kapatır. |

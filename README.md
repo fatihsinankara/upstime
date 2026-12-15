@@ -63,7 +63,7 @@ On Windows PowerShell, create the SQLite file with `New-Item database/database.s
 
 Ups!time needs two background processes in any real deployment:
 
-1. **The scheduler.** `upstime:check` runs every minute and decides which monitors are due. Add one cron entry:
+1. **The scheduler.** `upstime:check` runs every 30 seconds and decides which monitors are due. Add one cron entry:
 
    ```cron
    * * * * * cd /path/to/upstime && php artisan schedule:run >> /dev/null 2>&1
@@ -81,6 +81,7 @@ Everything is configured through `.env` (see [config/upstime.php](config/upstime
 | --- | --- | --- |
 | `UPSTIME_DEFAULT_INTERVAL` | `60` | Seconds between two checks of a monitor. |
 | `UPSTIME_DEFAULT_TIMEOUT` | `10` | Timeout in seconds for a single check. |
+| `UPSTIME_DUE_TOLERANCE` | `10` | Seconds early a monitor counts as due, keeping intervals on schedule. |
 | `UPSTIME_DEFAULT_RETRIES` | `2` | Consecutive failures before a monitor is marked down. |
 | `UPSTIME_USER_AGENT` | `Upstime/1.0 (+https://github.com/fatihsinankara/upstime)` | User agent sent with HTTP checks. |
 | `UPSTIME_DEGRADED_THRESHOLD_MS` | `0` | Response time (ms) above which an up monitor shows as degraded. `0` disables. |

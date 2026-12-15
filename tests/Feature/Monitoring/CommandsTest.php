@@ -8,6 +8,7 @@ use App\Jobs\RunMonitorCheck;
 use App\Models\Check;
 use App\Models\Monitor;
 use App\Monitoring\MonitorRunner;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
@@ -32,6 +33,30 @@ class CommandsTest extends TestCase
         $this->assertSame(0, $notDue->checks()->count());
         $this->assertSame(0, $paused->checks()->count());
         $this->assertSame(MonitorStatus::Up, $due->refresh()->status);
+    }
+
+    public function test_monitors_due_within_the_tolerance_are_checked_on_this_tick(): void
+    {
+        // A 60 s check that finished half a second after the previous tick must run on this tick.
+        Http::fake(['*' => Http::response('ok')]);
+        config(['upstime.checks.due_tolerance' => 10]);
+        $justAfterTick = Monitor::factory()->create(['next_check_at' => now()->addMilliseconds(600)]);
+        $nextTick = Monitor::factory()->create(['next_check_at' => now()->addSeconds(30)]);
+
+        $this->artisan('upstime:check', ['--sync' => true])->assertSuccessful();
+
+        $this->assertSame(1, $justAfterTick->checks()->count());
+        $this->assertSame(0, $nextTick->checks()->count());
+    }
+
+    public function test_check_runs_every_thirty_seconds(): void
+    {
+        $event = collect(app(Schedule::class)->events())
+            ->first(fn ($event) => str_contains($event->command ?? '', 'upstime:check'));
+
+        $this->assertNotNull($event);
+        $this->assertSame(30, $event->repeatSeconds);
+        $this->assertTrue($event->withoutOverlapping);
     }
 
     public function test_check_includes_heartbeat_monitors(): void

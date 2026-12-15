@@ -44,7 +44,7 @@ Web sunucunuzun belge kökünü `public/` klasörüne yönlendirin.
 
 ## Zamanlayıcı (zorunlu)
 
-Ups!time, `upstime:check` komutunu Laravel zamanlayıcısıyla her dakika çalıştırır (`upstime:prune` eski kontrol kayıtlarını temizler). Uygulamanın sahibi kullanıcı için tek bir cron satırı ekleyin:
+Ups!time, `upstime:check` komutunu Laravel zamanlayıcısıyla 30 saniyede bir çalıştırır (dakikada bir çalışan tek cron satırı yeterli: `schedule:run` o dakika boyunca açık kalır) (`upstime:prune` eski kontrol kayıtlarını temizler). Uygulamanın sahibi kullanıcı için tek bir cron satırı ekleyin:
 
 ```cron
 * * * * * cd /path/to/upstime && php artisan schedule:run >> /dev/null 2>&1

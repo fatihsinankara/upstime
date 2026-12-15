@@ -13,6 +13,7 @@ Ups!time is configured in two places:
 | --- | --- | --- |
 | `UPSTIME_DEFAULT_INTERVAL` | `60` | Default seconds between two checks of a monitor. |
 | `UPSTIME_DEFAULT_TIMEOUT` | `10` | Default timeout in seconds for one check. |
+| `UPSTIME_DUE_TOLERANCE` | `10` | A monitor counts as due this many seconds early, so a check that finishes just after a scheduler tick is not pushed back a whole tick. |
 | `UPSTIME_DEFAULT_RETRIES` | `2` | Consecutive failures before a monitor is marked down. |
 | `UPSTIME_USER_AGENT` | `Upstime/1.0 (+https://github.com/fatihsinankara/upstime)` | User agent sent with HTTP checks. |
 | `UPSTIME_DEGRADED_THRESHOLD_MS` | `0` | An up monitor slower than this (ms) is shown as degraded. `0` disables. |
@@ -78,5 +79,5 @@ Each monitor can override the defaults above: interval, timeout and retries. Typ
 | Command | Description |
 | --- | --- |
 | `php artisan upstime:admin` | Create an admin user. There is no public registration. |
-| `php artisan upstime:check` | Run due checks. Scheduled every minute. Options: `--sync` (run immediately instead of queueing) and `--monitor=ID` (only one monitor). |
+| `php artisan upstime:check` | Run due checks. Scheduled every 30 seconds. Options: `--sync` (run immediately instead of queueing) and `--monitor=ID` (only one monitor). |
 | `php artisan upstime:prune` | Delete old raw check rows according to the retention setting. |

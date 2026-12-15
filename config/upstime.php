@@ -31,6 +31,10 @@ return [
         // Default interval (seconds) between two checks of a monitor.
         'default_interval' => (int) env('UPSTIME_DEFAULT_INTERVAL', 60),
 
+        // A monitor counts as due this many seconds before its next_check_at, so checks that
+        // finish slightly after a scheduler tick are not pushed back a whole tick.
+        'due_tolerance' => (int) env('UPSTIME_DUE_TOLERANCE', 10),
+
         // Default timeout (seconds) for a single check.
         'default_timeout' => (int) env('UPSTIME_DEFAULT_TIMEOUT', 10),
 

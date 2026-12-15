@@ -115,11 +115,19 @@ class Monitor extends Model
         $query->where('is_public', true);
     }
 
-    /** Active, pull-type monitors whose next check is due. */
+    /**
+     * Active monitors whose next check is due.
+     *
+     * next_check_at is set when a check *finishes* (a little after the scheduler tick that
+     * started it), so a small tolerance keeps a 60 s monitor on the next tick instead of
+     * slipping a whole tick later.
+     */
     public function scopeDue(Builder $query): void
     {
+        $dueBy = now()->addSeconds(max(0, (int) config('upstime.checks.due_tolerance', 10)));
+
         $query->active()
-            ->where(fn (Builder $q) => $q->whereNull('next_check_at')->orWhere('next_check_at', '<=', now()));
+            ->where(fn (Builder $q) => $q->whereNull('next_check_at')->orWhere('next_check_at', '<=', $dueBy));
     }
 
     public function isUnderMaintenance(): bool

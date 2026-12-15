@@ -44,7 +44,7 @@ Point your web server's document root at the `public/` directory.
 
 ## Scheduler (required)
 
-Ups!time runs `upstime:check` every minute through Laravel's scheduler (`upstime:prune` cleans old check rows). Add one cron entry for the user that owns the app:
+Ups!time runs `upstime:check` every 30 seconds through Laravel's scheduler (one cron entry per minute is enough: `schedule:run` stays alive for the minute) (`upstime:prune` cleans old check rows). Add one cron entry for the user that owns the app:
 
 ```cron
 * * * * * cd /path/to/upstime && php artisan schedule:run >> /dev/null 2>&1
