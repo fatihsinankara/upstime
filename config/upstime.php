@@ -19,6 +19,7 @@ return [
     'branding' => [
         'footer_signature' => env('UPSTIME_FOOTER_SIGNATURE', 'https://cdn.fskdns.com/v2/FSKLabs-Footer-Signature.svg'),
         'footer_signature_dark' => env('UPSTIME_FOOTER_SIGNATURE_DARK', 'https://cdn.fskdns.com/v2/FSKLabs-Footer-Signature-Dark.svg'),
+        'footer_signature_url' => env('UPSTIME_FOOTER_SIGNATURE_URL', 'https://fsklabs.com'),
     ],
 
     'locales' => [
