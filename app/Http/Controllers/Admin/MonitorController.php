@@ -35,6 +35,10 @@ class MonitorController extends Controller
             ->when($search !== '', fn ($query) => $query->where(fn ($q) => $q
                 ->where('name', 'like', '%'.$search.'%')
                 ->orWhere('target', 'like', '%'.$search.'%')))
+            // Same order as the status page: by group, then the monitor's own position.
+            ->orderByRaw('group_id is null')
+            ->orderBy(Group::query()->select('sort_order')->whereColumn('groups.id', 'monitors.group_id'))
+            ->orderBy('sort_order')
             ->orderBy('name')
             ->paginate(20)
             ->withQueryString();

@@ -38,6 +38,10 @@ return [
         'private' => 'Gizli',
         'view_all' => 'Tümünü gör',
         'no_monitors_yet' => 'Henüz monitör yok. Önce bir monitör oluşturun.',
+        'drag_to_reorder' => 'Sıralamak için sürükleyin (veya ok tuşlarını kullanın)',
+        'order_saving' => 'Kaydediliyor…',
+        'order_saved' => 'Sıralama kaydedildi',
+        'order_error' => 'Sıralama kaydedilemedi',
     ],
 
     'auth' => [
@@ -194,6 +198,9 @@ return [
         'updated' => 'Grup güncellendi.',
         'deleted' => 'Grup silindi. Monitörleri artık grupsuz.',
         'confirm_delete' => '":name" grubu silinsin mi? Monitörleri silinmez.',
+        'order_hint' => 'Grupları ve içindeki monitörleri sürükleyerek durum sayfasındaki sırayı belirleyin.',
+        'ungrouped' => 'Grupsuz monitörler',
+        'no_monitors' => 'Bu grupta monitör yok.',
     ],
 
     'tags' => [
@@ -213,6 +220,7 @@ return [
         'updated' => 'Etiket güncellendi.',
         'deleted' => 'Etiket silindi ve monitörlerden kaldırıldı.',
         'confirm_delete' => '":name" etiketi silinsin mi? Tüm monitörlerden kaldırılacak.',
+        'order_hint' => 'Etiketler monitörlerin yanında bu sırayla görünür. Sürükleyerek değiştirin.',
     ],
 
     'incidents' => [

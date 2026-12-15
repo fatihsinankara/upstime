@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\MaintenanceController;
 use App\Http\Controllers\Admin\MonitorController;
 use App\Http\Controllers\Admin\NotificationChannelController;
 use App\Http\Controllers\Admin\ProfileController;
+use App\Http\Controllers\Admin\ReorderController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\TagController;
 use App\Http\Controllers\Admin\UserController;
@@ -27,6 +28,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
     Route::get('/', DashboardController::class)->name('dashboard');
+
+    Route::post('/reorder/{type}', ReorderController::class)
+        ->whereIn('type', ['groups', 'monitors', 'tags'])->name('reorder');
 
     Route::resource('groups', GroupController::class)->except('show');
     Route::post('/groups/{group}/move/{direction}', [GroupController::class, 'move'])

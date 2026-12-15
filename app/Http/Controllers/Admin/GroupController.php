@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\GroupRequest;
 use App\Models\Group;
+use App\Models\Monitor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -13,7 +14,9 @@ class GroupController extends Controller
     public function index(): View
     {
         return view('admin.groups.index', [
-            'groups' => Group::ordered()->withCount('monitors')->get(),
+            'groups' => Group::ordered()->withCount('monitors')->with('monitors.tags')->get(),
+            'ungrouped' => Monitor::query()->whereNull('group_id')->with('tags')
+                ->orderBy('sort_order')->orderBy('name')->get(),
         ]);
     }
 

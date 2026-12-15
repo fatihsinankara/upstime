@@ -38,6 +38,10 @@ return [
         'private' => 'Private',
         'view_all' => 'View all',
         'no_monitors_yet' => 'No monitors yet. Create a monitor first.',
+        'drag_to_reorder' => 'Drag to reorder (or use the arrow keys)',
+        'order_saving' => 'Saving…',
+        'order_saved' => 'Order saved',
+        'order_error' => 'Could not save the order',
     ],
 
     'auth' => [
@@ -194,6 +198,9 @@ return [
         'updated' => 'Group updated.',
         'deleted' => 'Group deleted. Its monitors are now ungrouped.',
         'confirm_delete' => 'Delete the group ":name"? Its monitors will not be deleted.',
+        'order_hint' => 'Drag groups and the monitors inside them to set the order on the status page.',
+        'ungrouped' => 'Ungrouped monitors',
+        'no_monitors' => 'No monitors in this group.',
     ],
 
     'tags' => [
@@ -213,6 +220,7 @@ return [
         'updated' => 'Tag updated.',
         'deleted' => 'Tag deleted and removed from its monitors.',
         'confirm_delete' => 'Delete the tag ":name"? It will be removed from all monitors.',
+        'order_hint' => 'Tags appear next to monitors in this order. Drag to change it.',
     ],
 
     'incidents' => [
