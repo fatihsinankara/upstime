@@ -100,6 +100,11 @@ class Monitor extends Model
         return $this->belongsToMany(Maintenance::class);
     }
 
+    public function tags(): BelongsToMany
+    {
+        return $this->belongsToMany(Tag::class)->orderBy('sort_order')->orderBy('name');
+    }
+
     public function scopeActive(Builder $query): void
     {
         $query->where('is_active', true);

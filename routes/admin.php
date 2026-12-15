@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\MonitorController;
 use App\Http\Controllers\Admin\NotificationChannelController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\Admin\TagController;
 use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -34,6 +35,8 @@ Route::middleware('auth')->group(function () {
     Route::resource('monitors', MonitorController::class);
     Route::post('/monitors/{monitor}/check', [MonitorController::class, 'check'])->name('monitors.check');
     Route::post('/monitors/{monitor}/toggle', [MonitorController::class, 'toggle'])->name('monitors.toggle');
+
+    Route::resource('tags', TagController::class)->except('show');
 
     Route::resource('incidents', IncidentController::class);
     Route::post('/incidents/{incident}/updates', [IncidentUpdateController::class, 'store'])->name('incidents.updates.store');

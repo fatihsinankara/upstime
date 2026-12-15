@@ -4,6 +4,7 @@
         ['admin.dashboard', 'layout-dashboard', 'dashboard', 'admin.dashboard'],
         ['admin.monitors.index', 'activity', 'monitors', 'admin.monitors.*'],
         ['admin.groups.index', 'folders', 'groups', 'admin.groups.*'],
+        ['admin.tags.index', 'tags', 'tags', 'admin.tags.*'],
         ['admin.incidents.index', 'alert-triangle', 'incidents', 'admin.incidents.*'],
         ['admin.maintenances.index', 'tool', 'maintenances', 'admin.maintenances.*'],
         ['admin.channels.index', 'bell', 'channels', 'admin.channels.*'],

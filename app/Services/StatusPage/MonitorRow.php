@@ -31,6 +31,9 @@ final readonly class MonitorRow
             'status' => $this->status->value,
             'status_label' => $this->status->label(),
             'uptime' => $this->uptime,
+            'tags' => $this->monitor->tags
+                ->map(fn ($tag) => ['name' => $tag->name, 'color' => $tag->color->value])
+                ->values()->all(),
         ];
     }
 }

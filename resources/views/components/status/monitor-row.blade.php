@@ -4,8 +4,11 @@
 @php($monitor = $row->monitor)
 <li {{ $attributes->class('px-4 py-4 sm:px-5') }}>
     <div class="flex items-center justify-between gap-3">
-        <div class="flex min-w-0 items-center gap-1.5">
-            <h4 class="truncate text-sm font-medium">{{ $monitor->name }}</h4>
+        <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+            <h4 class="min-w-0 text-sm font-medium">{{ $monitor->name }}</h4>
+            @foreach ($monitor->tags as $tag)
+                <x-tag :tag="$tag" />
+            @endforeach
             @if ($monitor->description)
                 <span x-data="{ tip: false }" class="relative inline-flex">
                     <button type="button" class="grid size-5 place-items-center rounded-full text-zinc-400 hover:text-zinc-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 dark:hover:text-zinc-200"

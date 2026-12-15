@@ -29,11 +29,12 @@ class StatusPageQuery
     public function overview(): StatusOverview
     {
         $groups = Group::query()->visible()->ordered()
-            ->with(['monitors' => fn ($q) => $this->publicMonitorScope($q)])
+            ->with(['monitors' => fn ($q) => $this->publicMonitorScope($q)->with('tags')])
             ->get()
             ->filter(fn (Group $group) => $group->monitors->isNotEmpty());
 
         $ungrouped = $this->publicMonitorScope(Monitor::query()->whereNull('group_id'))
+            ->with('tags')
             ->orderBy('sort_order')->orderBy('name')
             ->get();
 
@@ -71,7 +72,7 @@ class StatusPageQuery
             groups: $blocks,
             activeIncidents: $activeIncidents,
             maintenances: $maintenances,
-            recentIncidents: $this->recentIncidents(7),
+            recentIncidents: $this->recentIncidents(7)->filter(fn (Collection $day) => $day->isNotEmpty()),
             updatedAt: $updatedAt,
             historyDays: $this->historyDays(),
         );

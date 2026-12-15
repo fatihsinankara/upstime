@@ -6,11 +6,13 @@ use App\Enums\IncidentImpact;
 use App\Enums\IncidentStatus;
 use App\Enums\MonitorStatus;
 use App\Enums\MonitorType;
+use App\Enums\TagColor;
 use App\Models\DailyStat;
 use App\Models\Group;
 use App\Models\Incident;
 use App\Models\Maintenance;
 use App\Models\Monitor;
+use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -40,6 +42,14 @@ class DemoSeeder extends Seeder
             [$infra, ['name' => 'Database', 'type' => MonitorType::Tcp, 'target' => 'github.com', 'port' => 443]],
             [$jobs, ['name' => 'Nightly backup', 'type' => MonitorType::Heartbeat, 'interval_seconds' => 86400]],
         ])->map(fn ($row) => Monitor::create($row[1] + ['group_id' => $row[0]->id]));
+
+        $tr = Tag::create(['name' => 'TR', 'color' => TagColor::Red]);
+        $server = Tag::create(['name' => 'Zireael', 'color' => TagColor::Indigo]);
+        $cloud = Tag::create(['name' => 'Cloudflare', 'color' => TagColor::Orange]);
+        $monitors[0]->tags()->attach([$tr->id, $server->id]);
+        $monitors[1]->tags()->attach([$tr->id, $server->id]);
+        $monitors[3]->tags()->attach([$cloud->id]);
+        $monitors[4]->tags()->attach([$server->id]);
 
         foreach ($monitors as $monitor) {
             $monitor->forceFill(['status' => MonitorStatus::Up, 'last_checked_at' => now(), 'last_response_time' => rand(80, 400)])->save();

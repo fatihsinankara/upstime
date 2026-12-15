@@ -42,27 +42,33 @@
                 @endif
             </x-status.section>
 
-            <x-status.section :title="__('status.past_incidents')" icon="history" id="past-incidents">
-                <x-slot:action>
-                    <a href="{{ route('status.incidents.index') }}" class="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline">
-                        {{ __('status.view_history') }} <x-icon name="arrow-right" />
+            @if ($overview->recentIncidents->isNotEmpty())
+                <x-status.section :title="__('status.past_incidents')" icon="history" id="past-incidents">
+                    <x-slot:action>
+                        <a href="{{ route('status.incidents.index') }}" class="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline">
+                            {{ __('status.view_history') }} <x-icon name="arrow-right" />
+                        </a>
+                    </x-slot:action>
+                    <ol class="card divide-y divide-zinc-100 dark:divide-zinc-800">
+                        @foreach ($overview->recentIncidents as $date => $incidents)
+                            <li class="px-4 py-3.5 sm:px-5">
+                                <h3 class="text-sm font-medium">
+                                    <time datetime="{{ $date }}">{{ \Carbon\CarbonImmutable::parse($date)->translatedFormat('j F Y') }}</time>
+                                </h3>
+                                @foreach ($incidents as $incident)
+                                    @include('status.partials.incident-line', ['incident' => $incident])
+                                @endforeach
+                            </li>
+                        @endforeach
+                    </ol>
+                </x-status.section>
+            @else
+                <p class="mt-8 text-center text-xs">
+                    <a href="{{ route('status.incidents.index') }}" class="inline-flex items-center gap-1 text-zinc-500 hover:text-accent hover:underline dark:text-zinc-400">
+                        {{ __('status.incident_history') }} <x-icon name="arrow-right" />
                     </a>
-                </x-slot:action>
-                <ol class="card divide-y divide-zinc-100 dark:divide-zinc-800">
-                    @foreach ($overview->recentIncidents as $date => $incidents)
-                        <li class="px-4 py-3.5 sm:px-5">
-                            <h3 class="text-sm font-medium">
-                                <time datetime="{{ $date }}">{{ \Carbon\CarbonImmutable::parse($date)->translatedFormat('j F Y') }}</time>
-                            </h3>
-                            @forelse ($incidents as $incident)
-                                @include('status.partials.incident-line', ['incident' => $incident])
-                            @empty
-                                <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{{ __('status.no_incidents_day') }}</p>
-                            @endforelse
-                        </li>
-                    @endforeach
-                </ol>
-            </x-status.section>
+                </p>
+            @endif
 
             @if ($refreshSeconds > 0)
                 <p class="mt-8 text-center text-xs text-zinc-400 dark:text-zinc-500">{{ __('status.auto_refresh', ['seconds' => $refreshSeconds]) }}</p>

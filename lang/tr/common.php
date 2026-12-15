@@ -54,4 +54,17 @@ return [
         'contains' => 'İçeriyor',
         'not_contains' => 'İçermiyor',
     ],
+
+    'tag_colors' => [
+        'gray' => 'Gri',
+        'red' => 'Kırmızı',
+        'orange' => 'Turuncu',
+        'amber' => 'Kehribar',
+        'green' => 'Yeşil',
+        'teal' => 'Camgöbeği',
+        'sky' => 'Gök mavisi',
+        'indigo' => 'Çivit',
+        'violet' => 'Mor',
+        'pink' => 'Pembe',
+    ],
 ];

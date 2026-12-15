@@ -54,4 +54,17 @@ return [
         'contains' => 'Contains',
         'not_contains' => 'Does not contain',
     ],
+
+    'tag_colors' => [
+        'gray' => 'Gray',
+        'red' => 'Red',
+        'orange' => 'Orange',
+        'amber' => 'Amber',
+        'green' => 'Green',
+        'teal' => 'Teal',
+        'sky' => 'Sky',
+        'indigo' => 'Indigo',
+        'violet' => 'Violet',
+        'pink' => 'Pink',
+    ],
 ];

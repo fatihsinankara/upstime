@@ -6,6 +6,7 @@ return [
         'dashboard' => 'Dashboard',
         'monitors' => 'Monitors',
         'groups' => 'Groups',
+        'tags' => 'Tags',
         'incidents' => 'Incidents',
         'maintenances' => 'Maintenances',
         'channels' => 'Notification channels',
@@ -74,6 +75,12 @@ return [
     ],
 
     'monitors' => [
+        'tags' => 'Tags',
+        'all_tags' => 'All tags',
+        'no_tags' => 'No tags yet. Create one below.',
+        'new_tag' => 'New tag…',
+        'add_tag' => 'Add tag',
+        'tags_hint' => 'Click a tag to toggle it. New tags are created when you save.',
         'subtitle' => 'Everything you keep an eye on.',
         'add' => 'Add monitor',
         'edit' => 'Edit monitor',
@@ -187,6 +194,25 @@ return [
         'updated' => 'Group updated.',
         'deleted' => 'Group deleted. Its monitors are now ungrouped.',
         'confirm_delete' => 'Delete the group ":name"? Its monitors will not be deleted.',
+    ],
+
+    'tags' => [
+        'subtitle' => 'Label monitors with a country, server or anything else.',
+        'add' => 'Add tag',
+        'edit' => 'Edit tag',
+        'empty_title' => 'No tags yet',
+        'empty_text' => 'Tags show up as small pills next to monitors, e.g. a country or a server name.',
+        'monitors_count' => '{0} No monitors|{1} :count monitor|[2,*] :count monitors',
+        'name' => 'Name',
+        'color' => 'Color',
+        'preview' => 'Preview',
+        'preview_placeholder' => 'Tag name',
+        'sort_order' => 'Sort order',
+        'sort_order_hint' => 'Lower numbers come first.',
+        'created' => 'Tag created.',
+        'updated' => 'Tag updated.',
+        'deleted' => 'Tag deleted and removed from its monitors.',
+        'confirm_delete' => 'Delete the tag ":name"? It will be removed from all monitors.',
     ],
 
     'incidents' => [

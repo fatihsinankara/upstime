@@ -4,10 +4,12 @@ namespace Tests\Feature\Status;
 
 use App\Enums\MonitorStatus;
 use App\Enums\MonitorType;
+use App\Enums\TagColor;
 use App\Models\Group;
 use App\Models\Incident;
 use App\Models\Maintenance;
 use App\Models\Monitor;
+use App\Models\Tag;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -43,6 +45,19 @@ class StatusApiTest extends TestCase
         foreach (['secret-target', 'Hidden', 'Private incident', 'heartbeat_token', 'target'] as $needle) {
             $this->assertStringNotContainsString($needle, $json);
         }
+    }
+
+    public function test_api_includes_monitor_tags(): void
+    {
+        $group = Group::factory()->create();
+        $monitor = Monitor::factory()->for($group)->status(MonitorStatus::Up)->create(['name' => 'A']);
+        $monitor->tags()->attach(Tag::factory()->create(['name' => 'Cloudflare', 'color' => TagColor::Orange])->id);
+        Monitor::factory()->for($group)->status(MonitorStatus::Up)->create(['name' => 'B']);
+
+        $this->getJson('/api/status')->assertOk()
+            ->assertJsonPath('groups.0.monitors.0.tags.0.name', 'Cloudflare')
+            ->assertJsonPath('groups.0.monitors.0.tags.0.color', TagColor::Orange->value)
+            ->assertJsonPath('groups.0.monitors.1.tags', []);
     }
 
     public function test_badge_is_svg_for_public_monitors_only(): void

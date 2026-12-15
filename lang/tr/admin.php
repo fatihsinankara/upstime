@@ -6,6 +6,7 @@ return [
         'dashboard' => 'Panel',
         'monitors' => 'Monitörler',
         'groups' => 'Gruplar',
+        'tags' => 'Etiketler',
         'incidents' => 'Olaylar',
         'maintenances' => 'Bakımlar',
         'channels' => 'Bildirim kanalları',
@@ -74,6 +75,12 @@ return [
     ],
 
     'monitors' => [
+        'tags' => 'Etiketler',
+        'all_tags' => 'Tüm etiketler',
+        'no_tags' => 'Henüz etiket yok. Aşağıdan oluşturun.',
+        'new_tag' => 'Yeni etiket…',
+        'add_tag' => 'Etiket ekle',
+        'tags_hint' => 'Etiketi açıp kapatmak için tıklayın. Yeni etiketler kaydettiğinizde oluşturulur.',
         'subtitle' => 'Göz kulak olduğunuz her şey.',
         'add' => 'Monitör ekle',
         'edit' => 'Monitörü düzenle',
@@ -187,6 +194,25 @@ return [
         'updated' => 'Grup güncellendi.',
         'deleted' => 'Grup silindi. Monitörleri artık grupsuz.',
         'confirm_delete' => '":name" grubu silinsin mi? Monitörleri silinmez.',
+    ],
+
+    'tags' => [
+        'subtitle' => 'Monitörleri ülke, sunucu veya istediğiniz başka bir şeyle etiketleyin.',
+        'add' => 'Etiket ekle',
+        'edit' => 'Etiketi düzenle',
+        'empty_title' => 'Henüz etiket yok',
+        'empty_text' => 'Etiketler monitörlerin yanında küçük rozetler olarak görünür; örneğin ülke veya sunucu adı.',
+        'monitors_count' => '{0} Monitör yok|{1} :count monitör|[2,*] :count monitör',
+        'name' => 'Ad',
+        'color' => 'Renk',
+        'preview' => 'Önizleme',
+        'preview_placeholder' => 'Etiket adı',
+        'sort_order' => 'Sıra',
+        'sort_order_hint' => 'Küçük sayılar önce gelir.',
+        'created' => 'Etiket oluşturuldu.',
+        'updated' => 'Etiket güncellendi.',
+        'deleted' => 'Etiket silindi ve monitörlerden kaldırıldı.',
+        'confirm_delete' => '":name" etiketi silinsin mi? Tüm monitörlerden kaldırılacak.',
     ],
 
     'incidents' => [

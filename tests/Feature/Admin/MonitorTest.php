@@ -4,10 +4,12 @@ namespace Tests\Feature\Admin;
 
 use App\Enums\MonitorStatus;
 use App\Enums\MonitorType;
+use App\Enums\TagColor;
 use App\Models\Check;
 use App\Models\DailyStat;
 use App\Models\Group;
 use App\Models\Monitor;
+use App\Models\Tag;
 use App\Monitoring\MonitorRunner;
 use Illuminate\Support\Facades\Date;
 
@@ -231,5 +233,81 @@ class MonitorTest extends AdminTestCase
         $monitor = Monitor::factory()->type(MonitorType::Heartbeat)->create();
 
         $this->signIn()->post(route('admin.monitors.check', $monitor))->assertSessionHas('info');
+    }
+
+    public function test_store_syncs_existing_and_new_tags(): void
+    {
+        $existing = Tag::factory()->create(['name' => 'TR']);
+        $other = Tag::factory()->create(['name' => 'Other']);
+
+        $this->signIn()->post(route('admin.monitors.store'), $this->payload([
+            'name' => 'Tagged',
+            'tags' => [$existing->id],
+            'new_tags' => [['name' => 'Zireael', 'color' => 'violet'], ['name' => 'zireael', 'color' => 'red']],
+        ]))->assertSessionHasNoErrors();
+
+        $monitor = Monitor::where('name', 'Tagged')->firstOrFail();
+        $created = Tag::where('name', 'Zireael')->firstOrFail();
+
+        $this->assertSame(TagColor::Violet, $created->color);
+        $this->assertEqualsCanonicalizing([$existing->id, $created->id], $monitor->tags->pluck('id')->all());
+        $this->assertDatabaseMissing('monitor_tag', ['monitor_id' => $monitor->id, 'tag_id' => $other->id]);
+        $this->assertSame(3, Tag::count());
+    }
+
+    public function test_new_tag_reuses_existing_case_insensitively(): void
+    {
+        $existing = Tag::factory()->create(['name' => 'Cloudflare', 'color' => 'orange']);
+
+        $this->signIn()->post(route('admin.monitors.store'), $this->payload([
+            'new_tags' => [['name' => 'CLOUDFLARE', 'color' => 'red']],
+        ]))->assertSessionHasNoErrors();
+
+        $this->assertSame(1, Tag::count());
+        $this->assertSame(TagColor::Orange, $existing->fresh()->color);
+        $this->assertSame([$existing->id], Monitor::firstOrFail()->tags->pluck('id')->all());
+    }
+
+    public function test_update_replaces_and_clears_tags(): void
+    {
+        $a = Tag::factory()->create();
+        $b = Tag::factory()->create();
+        $monitor = Monitor::factory()->create();
+        $monitor->tags()->attach($a);
+
+        $this->signIn()->put(route('admin.monitors.update', $monitor), $this->payload(['tags' => [$b->id]]))
+            ->assertSessionHasNoErrors();
+        $this->assertSame([$b->id], $monitor->fresh()->tags->pluck('id')->all());
+
+        $this->put(route('admin.monitors.update', $monitor), $this->payload());
+        $this->assertCount(0, $monitor->fresh()->tags);
+    }
+
+    public function test_tag_validation(): void
+    {
+        $this->signIn()->post(route('admin.monitors.store'), $this->payload(['tags' => [999]]))->assertSessionHasErrors('tags.0');
+        $this->post(route('admin.monitors.store'), $this->payload(['new_tags' => [['name' => str_repeat('a', 51)]]]))->assertSessionHasErrors('new_tags.0.name');
+        $this->post(route('admin.monitors.store'), $this->payload(['new_tags' => [['name' => 'X', 'color' => 'neon']]]))->assertSessionHasErrors('new_tags.0.color');
+    }
+
+    public function test_index_shows_tags_and_filters_by_tag(): void
+    {
+        $tag = Tag::factory()->create(['name' => 'Zireael']);
+        Monitor::factory()->create(['name' => 'Alpha'])->tags()->attach($tag);
+        Monitor::factory()->create(['name' => 'Beta']);
+
+        $this->signIn()->get(route('admin.monitors.index'))->assertSee('Alpha')->assertSee('Beta')->assertSee('Zireael');
+        $this->get(route('admin.monitors.index', ['tag' => $tag->id]))->assertSee('Alpha')->assertDontSee('Beta');
+    }
+
+    public function test_show_and_edit_render_tags(): void
+    {
+        $tag = Tag::factory()->create(['name' => 'Zireael']);
+        $monitor = Monitor::factory()->create();
+        $monitor->tags()->attach($tag);
+
+        $this->signIn()->get(route('admin.monitors.show', $monitor))->assertOk()->assertSee('Zireael');
+        $this->get(route('admin.monitors.edit', $monitor))->assertOk()->assertSee('Zireael');
+        $this->get(route('admin.monitors.create'))->assertOk();
     }
 }

@@ -1,6 +1,10 @@
 @php
     $editing = $monitor->exists;
     $headerRows = old('headers', collect($monitor->headers ?? [])->map(fn ($v, $k) => ['key' => $k, 'value' => $v])->values()->all());
+    $tagOptions = $tags->map(fn ($t) => ['id' => $t->id, 'name' => $t->name, 'pill' => $t->color->classes()])->values()->all();
+    $selectedTags = array_map('intval', old('tags', $monitor->exists ? $monitor->tags->pluck('id')->all() : []));
+    $newTags = array_values(old('new_tags', []));
+    $tagColors = collect(\App\Enums\TagColor::cases())->mapWithKeys(fn ($c) => [$c->value => $c->label()])->all();
     $types = collect(\App\Enums\MonitorType::cases())->mapWithKeys(fn ($t) => [$t->value => $t->label()]);
 @endphp
 <x-admin.layout :title="$editing ? __('admin.monitors.edit') : __('admin.monitors.add')">
@@ -119,6 +123,52 @@
         <section class="card space-y-4 p-5">
             <h2 class="text-sm font-semibold">{{ __('admin.monitors.section_options') }}</h2>
             <x-form.select name="group_id" :label="__('admin.monitors.group')" :value="$monitor->group_id" :options="$groups->pluck('name', 'id')->all()" :placeholder="__('admin.monitors.no_group')" />
+
+            {{-- Tags --}}
+            <div x-data="{ options: @js($tagOptions), selected: @js($selectedTags), added: @js($newTags), draft: '', color: 'gray',
+                toggle(id) { this.selected = this.selected.includes(id) ? this.selected.filter(i => i !== id) : [...this.selected, id] },
+                add() {
+                    const name = this.draft.trim();
+                    if (!name) return;
+                    const lower = name.toLowerCase();
+                    const existing = this.options.find(o => o.name.toLowerCase() === lower);
+                    if (existing) { if (!this.selected.includes(existing.id)) this.selected.push(existing.id); }
+                    else if (!this.added.some(a => a.name.toLowerCase() === lower)) this.added.push({ name, color: this.color });
+                    this.draft = '';
+                } }">
+                <span class="label">{{ __('admin.monitors.tags') }}</span>
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <template x-for="o in options" :key="o.id">
+                        <label class="cursor-pointer">
+                            <input type="checkbox" name="tags[]" :value="o.id" :checked="selected.includes(o.id)" @change="toggle(o.id)" class="peer sr-only">
+                            <span :class="o.pill" class="inline-flex items-center rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset transition peer-focus-visible:outline-2 peer-focus-visible:outline-accent"
+                                x-bind:style="selected.includes(o.id) ? '' : 'opacity:.45'" x-text="o.name"></span>
+                        </label>
+                    </template>
+                    <template x-for="(t, i) in added" :key="'n' + i">
+                        <span class="inline-flex items-center gap-1 rounded-md bg-accent/10 px-2 py-1 text-xs font-medium text-accent ring-1 ring-inset ring-accent/30">
+                            <input type="hidden" :name="`new_tags[${i}][name]`" :value="t.name">
+                            <input type="hidden" :name="`new_tags[${i}][color]`" :value="t.color">
+                            <span x-text="t.name"></span>
+                            <button type="button" @click="added.splice(i, 1)" aria-label="{{ __('admin.common.delete') }}"><x-icon name="x" class="text-xs" /></button>
+                        </span>
+                    </template>
+                    <span x-cloak x-show="options.length === 0 && added.length === 0" class="text-xs text-zinc-500">{{ __('admin.monitors.no_tags') }}</span>
+                </div>
+                <div class="mt-3 flex max-w-md gap-2">
+                    <input type="text" x-model="draft" @keydown.enter.prevent="add()" maxlength="50" placeholder="{{ __('admin.monitors.new_tag') }}" class="input">
+                    <select x-model="color" class="input w-28 shrink-0" aria-label="{{ __('admin.tags.color') }}">
+                        @foreach ($tagColors as $value => $label)
+                            <option value="{{ $value }}">{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    <button type="button" @click="add()" class="btn-secondary px-3" aria-label="{{ __('admin.monitors.add_tag') }}" title="{{ __('admin.monitors.add_tag') }}"><x-icon name="plus" /></button>
+                </div>
+                <p class="mt-1.5 text-xs text-zinc-500">{{ __('admin.monitors.tags_hint') }}</p>
+                <x-form.error name="tags" />
+                @foreach ($errors->get('tags.*') as $messages)<p class="mt-1.5 text-xs text-down">{{ $messages[0] }}</p>@endforeach
+                @foreach ($errors->get('new_tags.*') as $messages)<p class="mt-1.5 text-xs text-down">{{ $messages[0] }}</p>@endforeach
+            </div>
             <x-form.toggle name="is_active" :label="__('admin.monitors.is_active')" :hint="__('admin.monitors.is_active_hint')" :checked="$monitor->is_active" />
             <x-form.toggle name="is_public" :label="__('admin.monitors.is_public')" :hint="__('admin.monitors.is_public_hint')" :checked="$monitor->is_public" />
             <x-form.toggle name="notify" :label="__('admin.monitors.notify')" :hint="__('admin.monitors.notify_hint')" :checked="$monitor->notify" />

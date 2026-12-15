@@ -88,6 +88,9 @@
                 <div class="min-w-0"><dt class="text-xs text-zinc-500">{{ __('admin.monitors.target') }}</dt><dd class="mt-0.5 truncate">{{ $monitor->target }}{{ $monitor->port ? ':'.$monitor->port : '' }}</dd></div>
             @endif
             <div><dt class="text-xs text-zinc-500">{{ __('admin.monitors.group') }}</dt><dd class="mt-0.5">{{ $monitor->group?->name ?? '—' }}</dd></div>
+            @if ($monitor->tags->isNotEmpty())
+                <div><dt class="text-xs text-zinc-500">{{ __('admin.monitors.tags') }}</dt><dd class="mt-0.5 flex flex-wrap gap-1">@foreach ($monitor->tags as $tag)<x-tag :tag="$tag" />@endforeach</dd></div>
+            @endif
             <div><dt class="text-xs text-zinc-500">{{ __('admin.monitors.interval') }}</dt><dd class="mt-0.5">{{ $monitor->interval_seconds }} s</dd></div>
             @unless ($isHeartbeat)
                 <div><dt class="text-xs text-zinc-500">{{ __('admin.monitors.timeout') }}</dt><dd class="mt-0.5">{{ $monitor->timeout }} s</dd></div>

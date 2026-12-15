@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\MonitorRequest;
 use App\Models\Group;
 use App\Models\Monitor;
+use App\Models\Tag;
 use App\Monitoring\MonitorRunner;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,7 +23,8 @@ class MonitorController extends Controller
         $search = trim((string) $request->query('q'));
 
         $monitors = Monitor::query()
-            ->with('group')
+            ->with(['group', 'tags'])
+            ->when($request->filled('tag'), fn ($query) => $query->whereHas('tags', fn ($q) => $q->whereKey((int) $request->query('tag'))))
             ->when($request->filled('group'), function ($query) use ($request) {
                 $request->query('group') === 'none'
                     ? $query->whereNull('group_id')
@@ -40,7 +42,8 @@ class MonitorController extends Controller
         return view('admin.monitors.index', [
             'monitors' => $monitors,
             'groups' => Group::ordered()->get(),
-            'filtered' => $request->filled('group') || $request->filled('status') || $search !== '',
+            'tags' => Tag::ordered()->get(),
+            'filtered' => $request->filled('group') || $request->filled('tag') || $request->filled('status') || $search !== '',
         ]);
     }
 
@@ -61,6 +64,7 @@ class MonitorController extends Controller
                 'notify' => true,
             ]),
             'groups' => Group::ordered()->get(),
+            'tags' => Tag::ordered()->get(),
         ]);
     }
 
@@ -68,6 +72,7 @@ class MonitorController extends Controller
     {
         // next_check_at stays null so the engine picks the monitor up right away.
         $monitor = Monitor::create($request->payload());
+        $monitor->tags()->sync($request->tagIds());
 
         return redirect()->route('admin.monitors.show', $monitor)
             ->with('success', __('admin.monitors.created'));
@@ -75,7 +80,7 @@ class MonitorController extends Controller
 
     public function show(Monitor $monitor): View
     {
-        $monitor->load('group');
+        $monitor->load(['group', 'tags']);
 
         $recent = $monitor->checks()->latest('checked_at')->latest('id')->limit(50)->get();
 
@@ -92,12 +97,14 @@ class MonitorController extends Controller
         return view('admin.monitors.form', [
             'monitor' => $monitor,
             'groups' => Group::ordered()->get(),
+            'tags' => Tag::ordered()->get(),
         ]);
     }
 
     public function update(MonitorRequest $request, Monitor $monitor): RedirectResponse
     {
         $monitor->update($request->payload());
+        $monitor->tags()->sync($request->tagIds());
 
         if ($monitor->wasChanged()) {
             $monitor->forceFill(['next_check_at' => null])->save();

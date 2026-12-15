@@ -10,6 +10,7 @@ use App\Models\Group;
 use App\Models\Incident;
 use App\Models\Maintenance;
 use App\Models\Monitor;
+use App\Models\Tag;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -143,6 +144,65 @@ class StatusPageTest extends TestCase
         $this->get('/')->assertOk();
 
         $this->assertSame($few, count(DB::getQueryLog()));
+    }
+
+    public function test_tags_render_after_monitor_name(): void
+    {
+        $monitor = Monitor::factory()->status(MonitorStatus::Up)->create(['name' => 'Website']);
+        $monitor->tags()->attach([
+            Tag::factory()->create(['name' => 'Zireael', 'sort_order' => 2])->id,
+            Tag::factory()->create(['name' => 'TR', 'sort_order' => 1])->id,
+        ]);
+
+        $html = $this->get('/?lang=en')->assertOk()->assertSee('Zireael')->getContent();
+
+        $this->assertLessThan(strpos($html, '>TR<'), strpos($html, '>Website<'));
+        $this->assertLessThan(strpos($html, '>Zireael<'), strpos($html, '>TR<'));
+    }
+
+    public function test_tag_queries_do_not_grow_with_monitors(): void
+    {
+        $tag = Tag::factory()->create();
+        $first = Monitor::factory()->count(2)->create();
+        $first->each(fn (Monitor $m) => $m->tags()->attach($tag));
+
+        $this->get('/')->assertOk();
+        DB::enableQueryLog();
+        $this->get('/')->assertOk();
+        $few = count(DB::getQueryLog());
+
+        Monitor::factory()->count(6)->create()->each(fn (Monitor $m) => $m->tags()->attach($tag));
+        DB::flushQueryLog();
+        $this->get('/')->assertOk();
+
+        $this->assertSame($few, count(DB::getQueryLog()));
+    }
+
+    public function test_past_incidents_section_is_hidden_without_incidents_but_history_link_stays(): void
+    {
+        Monitor::factory()->status(MonitorStatus::Up)->create();
+        Incident::factory()->resolved()->create(['title' => 'Old one', 'started_at' => now()->subDays(20), 'resolved_at' => now()->subDays(20)->addHour()]);
+
+        $this->get('/?lang=en')->assertOk()
+            ->assertDontSee('Past incidents')
+            ->assertDontSee('No incidents reported')
+            ->assertDontSee('Old one')
+            ->assertSee('Incident history')
+            ->assertSee(route('status.incidents.index'), false);
+    }
+
+    public function test_past_incidents_section_lists_only_days_with_incidents(): void
+    {
+        Monitor::factory()->status(MonitorStatus::Up)->create();
+        Incident::factory()->resolved()->create(['title' => 'Blip', 'started_at' => now()->subDays(2), 'resolved_at' => now()->subDays(2)->addHour()]);
+
+        $response = $this->get('/?lang=en')->assertOk()
+            ->assertSee('Past incidents')
+            ->assertSee('Blip')
+            ->assertDontSee('No incidents reported')
+            ->assertSee(route('status.incidents.index'), false);
+
+        $this->assertSame(1, preg_match_all('/<time datetime="\d{4}-\d{2}-\d{2}"/', $response->getContent()));
     }
 
     public function test_footer_signature_light_dark_and_fallback(): void

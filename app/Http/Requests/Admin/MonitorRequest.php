@@ -4,6 +4,8 @@ namespace App\Http\Requests\Admin;
 
 use App\Enums\KeywordMode;
 use App\Enums\MonitorType;
+use App\Enums\TagColor;
+use App\Models\Tag;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
@@ -42,6 +44,11 @@ class MonitorRequest extends FormRequest
             'is_active' => ['sometimes', 'boolean'],
             'is_public' => ['sometimes', 'boolean'],
             'notify' => ['sometimes', 'boolean'],
+            'tags' => ['nullable', 'array', 'max:50'],
+            'tags.*' => ['integer', 'exists:tags,id'],
+            'new_tags' => ['nullable', 'array', 'max:20'],
+            'new_tags.*.name' => ['required', 'string', 'max:50'],
+            'new_tags.*.color' => ['nullable', Rule::enum(TagColor::class)],
         ];
 
         return $rules + match ($type) {
@@ -168,5 +175,31 @@ class MonitorRequest extends FormRequest
         }
 
         return $payload;
+    }
+
+    /**
+     * Resolve the submitted tags to ids: existing selections plus inline new
+     * tags, which reuse a tag with the same name (case-insensitive) or are created.
+     *
+     * @return array<int, int>
+     */
+    public function tagIds(): array
+    {
+        $ids = array_map('intval', $this->validated('tags') ?? []);
+
+        foreach ($this->validated('new_tags') ?? [] as $row) {
+            $name = trim($row['name']);
+
+            $tag = Tag::query()->whereRaw('lower(name) = ?', [mb_strtolower($name)])->first()
+                ?? Tag::create([
+                    'name' => $name,
+                    'color' => $row['color'] ?? TagColor::Gray->value,
+                    'sort_order' => (int) Tag::max('sort_order') + 1,
+                ]);
+
+            $ids[] = $tag->id;
+        }
+
+        return array_values(array_unique($ids));
     }
 }

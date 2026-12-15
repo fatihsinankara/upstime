@@ -5,13 +5,19 @@
         </x-slot:actions>
     </x-admin.page-header>
 
-    <form method="GET" action="{{ route('admin.monitors.index') }}" class="mb-4 grid gap-2 sm:grid-cols-[1fr_auto_auto_auto]">
+    <form method="GET" action="{{ route('admin.monitors.index') }}" class="mb-4 grid gap-2 sm:grid-cols-[1fr_auto_auto_auto_auto]">
         <input type="search" name="q" value="{{ request('q') }}" placeholder="{{ __('admin.monitors.search') }}" class="input">
         <select name="group" class="input sm:w-44" onchange="this.form.submit()">
             <option value="">{{ __('admin.monitors.all_groups') }}</option>
             <option value="none" @selected(request('group') === 'none')>{{ __('admin.monitors.no_group') }}</option>
             @foreach ($groups as $group)
                 <option value="{{ $group->id }}" @selected((string) request('group') === (string) $group->id)>{{ $group->name }}</option>
+            @endforeach
+        </select>
+        <select name="tag" class="input sm:w-40" onchange="this.form.submit()">
+            <option value="">{{ __('admin.monitors.all_tags') }}</option>
+            @foreach ($tags as $tag)
+                <option value="{{ $tag->id }}" @selected((string) request('tag') === (string) $tag->id)>{{ $tag->name }}</option>
             @endforeach
         </select>
         <select name="status" class="input sm:w-44" onchange="this.form.submit()">
@@ -59,6 +65,9 @@
                                 <td class="py-3 pl-4"><x-status-dot :status="$monitor->publicStatus()" /></td>
                                 <td class="max-w-xs px-3 py-3">
                                     <a href="{{ route('admin.monitors.show', $monitor) }}" class="block truncate font-medium hover:underline">{{ $monitor->name }}</a>
+                                    @if ($monitor->tags->isNotEmpty())
+                                        <span class="mt-1 flex flex-wrap gap-1">@foreach ($monitor->tags as $tag)<x-tag :tag="$tag" />@endforeach</span>
+                                    @endif
                                     <span class="block truncate text-xs text-zinc-500">{{ $monitor->target ?: $monitor->type->label() }}{{ $monitor->port ? ':'.$monitor->port : '' }}</span>
                                 </td>
                                 <td class="hidden px-3 py-3 text-zinc-600 md:table-cell dark:text-zinc-400">{{ $monitor->group?->name ?? '—' }}</td>
