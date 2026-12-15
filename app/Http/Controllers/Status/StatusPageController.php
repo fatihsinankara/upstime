@@ -3,12 +3,16 @@
 namespace App\Http\Controllers\Status;
 
 use App\Http\Controllers\Controller;
+use App\Services\StatusPage\StatusPageQuery;
+use Illuminate\View\View;
 
-// Stub created during bootstrap; implemented by its owning work stream.
 class StatusPageController extends Controller
 {
-    public function __invoke()
+    public function __invoke(StatusPageQuery $query): View
     {
-        abort(501);
+        return view('status.index', [
+            'overview' => $query->overview(),
+            'refreshSeconds' => (int) config('upstime.status_page.refresh_seconds', 60),
+        ]);
     }
 }

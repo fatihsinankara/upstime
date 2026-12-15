@@ -3,12 +3,16 @@
 namespace App\Http\Controllers\Status;
 
 use App\Http\Controllers\Controller;
+use App\Services\StatusPage\StatusPageQuery;
+use Illuminate\Http\JsonResponse;
 
-// Stub created during bootstrap; implemented by its owning work stream.
 class StatusApiController extends Controller
 {
-    public function __invoke()
+    public function __invoke(StatusPageQuery $query): JsonResponse
     {
-        abort(501);
+        return response()
+            ->json($query->overview()->toApi())
+            ->header('Cache-Control', 'public, max-age=30')
+            ->header('Access-Control-Allow-Origin', '*');
     }
 }

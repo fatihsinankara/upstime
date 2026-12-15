@@ -12,6 +12,15 @@ return [
     |
     */
 
+    /*
+    | Signature shown centered in the status page footer (light / dark variants).
+    | Set both to an empty value in .env to hide it.
+    */
+    'branding' => [
+        'footer_signature' => env('UPSTIME_FOOTER_SIGNATURE', 'https://cdn.fskdns.com/v2/FSKLabs-Footer-Signature.svg'),
+        'footer_signature_dark' => env('UPSTIME_FOOTER_SIGNATURE_DARK', 'https://cdn.fskdns.com/v2/FSKLabs-Footer-Signature-Dark.svg'),
+    ],
+
     'locales' => [
         'tr' => 'Türkçe',
         'en' => 'English',
