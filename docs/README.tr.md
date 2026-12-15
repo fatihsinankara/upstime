@@ -13,9 +13,11 @@
 
 </div>
 
-![Ups!time durum sayfası (açık tema)](screenshots/status-light.png)
-
-> Ekran görüntüleri yakında eklenecek: `docs/screenshots/status-light.png`, `status-dark.png` ve `admin.png`.
+<p align="center">
+  <img src="screenshots/status-light.jpg" alt="Durum sayfası (açık tema)" width="49%">
+  <img src="screenshots/status-dark.jpg" alt="Durum sayfası (koyu tema)" width="49%">
+</p>
+<p align="center"><img src="screenshots/admin.jpg" alt="Yönetim paneli" width="80%"></p>
 
 ## Özellikler
 

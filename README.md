@@ -13,9 +13,11 @@
 
 </div>
 
-![Ups!time status page (light)](docs/screenshots/status-light.png)
-
-> Screenshots are coming soon. The files `docs/screenshots/status-light.png`, `status-dark.png` and `admin.png` will be added to the repository.
+<p align="center">
+  <img src="docs/screenshots/status-light.jpg" alt="Status page (light)" width="49%">
+  <img src="docs/screenshots/status-dark.jpg" alt="Status page (dark)" width="49%">
+</p>
+<p align="center"><img src="docs/screenshots/admin.jpg" alt="Admin panel" width="80%"></p>
 
 ## Features
 
